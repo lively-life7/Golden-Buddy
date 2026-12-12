@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'">
+<title>Golden Buddy</title>
+<style>
+  :root {
+    --gold: #e9a94c;
+    --gold-dark: #c98530;
+    --gold-light: #f8d79a;
+    --ink: #3a2418;
+  }
+  html, body {
+    margin: 0; padding: 0; width: 100%; height: 100%;
+    background: transparent; overflow: hidden;
+    user-select: none; -webkit-user-select: none;
+    font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+  }
+  .stage { position: relative; width: 280px; height: 230px; margin-left: auto; overflow: hidden; }
+
+  /* mover = horizontal position, flip = facing direction */
+  .mover {
+    position: absolute; right: 0; bottom: 2px; width: 180px; height: 200px;
+    transform: translateX(0); transition: transform 2s linear;
+  }
+  .flip { position: absolute; inset: 0; transition: transform .25s; }
+  .facing-right .flip { transform: scaleX(-1); }
+
+  #dog {
+    position: absolute; left: 4px; bottom: 0; width: 170px; height: 145px;
+    overflow: visible; pointer-events: none;
+  }
+  #dog * { transform-box: fill-box; pointer-events: visiblePainted; }
+  #dog .shadow { pointer-events: none; }
+  .is-hover #dog { cursor: pointer; }
+
+  /* whole-dog motion layer */
+  .pup { transform-origin: 50% 100%; animation: breathe 3.2s ease-in-out infinite; }
+  @keyframes breathe { 0%,100% { transform: scale(1,1); } 50% { transform: scale(1.01,1.025); } }
+
+  .tail { transform-origin: 0% 85%; animation: wag 1.4s ease-in-out infinite; }
+  @keyframes wag { 0%,100% { transform: rotate(-10deg); } 50% { transform: rotate(16deg); } }
+  .s-wag .tail, .s-pet .tail, .s-play .tail, .s-hello .tail, .is-hover .tail { animation-duration: .22s; }
+  .s-sleep .tail { animation: none; transform: rotate(62deg); transition: transform .8s; }
+
+  .head { transform-origin: 85% 85%; transition: transform .45s ease; }
+  .s-idle .head { animation: look 7s ease-in-out infinite; }
+  @keyframes look { 0%,40%,100% { transform: rotate(0); } 50%,70% { transform: rotate(-9deg); } 80% { transform: rotate(4deg); } }
+  .s-pet .head, .is-hover .head { transform: rotate(8deg); }
+  .s-play .head { transform: rotate(-12deg); }
+  .s-sleep .head { transform: translate(-4px, 22px) rotate(6deg); }
+
+  .ear { transform-origin: 30% 5%; animation: ear 3.2s ease-in-out infinite; }
+  @keyframes ear { 0%,100% { transform: rotate(0); } 50% { transform: rotate(4deg); } }
+  .s-play .ear, .s-roam .ear, .s-hello .ear, .s-zoomies .ear { animation: flop .35s ease-in-out infinite alternate; }
+  @keyframes flop { from { transform: rotate(-6deg); } to { transform: rotate(12deg); } }
+
+  .eye-open { transform-origin: 50% 50%; animation: blink 4.6s infinite; }
+  @keyframes blink { 0%,94%,100% { transform: scaleY(1); } 96% { transform: scaleY(.1); } }
+  .eye-closed, .eye-happy, .zzz, .tongue { opacity: 0; }
+  .s-sleep .eye-open, .s-pet .eye-open { opacity: 0; }
+  .s-sleep .eye-closed { opacity: 1; }
+  .s-pet .eye-happy { opacity: 1; }
+
+  .tongue { transform-origin: 50% 0%; transform: scaleY(0); transition: transform .25s, opacity .25s; }
+  .s-pet .tongue, .s-play .tongue, .s-zoomies .tongue, .s-hello .tongue { opacity: 1; transform: scaleY(1); }
+
+  .body-layer { transition: transform .8s ease; }
+  .s-sleep .body-layer { transform: translateY(20px); }
+  .leg { transform-origin: 50% 0%; transition: transform .8s ease; }
+  .s-sleep .leg { transform: scaleY(.3); }
+
+  .walking .leg-a { animation: step .32s ease-in-out infinite alternate; }
+  .walking .leg-b { animation: step .32s ease-in-out infinite alternate-reverse; }
+  .s-zoomies .walking .leg-a, .s-zoomies.walking .leg-a { animation-duration: .16s; }
+  .s-zoomies .walking .leg-b, .s-zoomies.walking .leg-b { animation-duration: .16s; }
+  @keyframes step { from { transform: rotate(-20deg); } to { transform: rotate(20deg); } }
+  .walking .pup { animation: trot .32s ease-in-out infinite alternate; }
+  @keyframes trot { from { transform: translateY(0); } to { transform: translateY(-3px); } }
+
+  .s-play .pup, .s-pet .pup { animation: hop .7s cubic-bezier(.3,.6,.4,1) infinite; }
+  @keyframes hop { 0%,100% { transform: translateY(0) scale(1.03,.97); } 45% { transform: translateY(-16px) scale(.98,1.03); } }
+  .s-pet .pup { animation-duration: .5s; animation-iteration-count: 3; }
+
+  /* ball */
+  .ball {
+    position: absolute; left: -2px; bottom: 6px; width: 20px; height: 20px; border-radius: 50%;
+    background: radial-gradient(circle at 35% 30%, #f4ff8a, #c6e02c 55%, #8fae12);
+    box-shadow: inset 0 0 0 2px rgba(255,255,255,.0);
+    opacity: 0; transition: opacity .3s;
+  }
+  .ball::after {
+    content: ""; position: absolute; inset: 3px; border-radius: 50%;
+    border: 2px solid rgba(255,255,255,.85); border-left-color: transparent; border-bottom-color: transparent;
+    transform: rotate(20deg);
+  }
+  .s-play .ball { opacity: 1; animation: bounce .7s cubic-bezier(.3,.6,.4,1) infinite; animation-delay: -.35s; }
+  @keyframes bounce {
+    0%,100% { transform: translateY(0) scale(1.15,.85); }
+    12% { transform: translateY(-8px) scale(1,1); }
+    50% { transform: translateY(-62px) rotate(180deg); }
+  }
+
+  /* zzz */
+  .zzz { position: absolute; left: 6px; top: 40px; font-weight: 800; color: #7a8fbf; transition: opacity .6s; }
+  .s-sleep .zzz { opacity: 1; }
+  .zzz span { position: absolute; animation: float 3s linear infinite; opacity: 0; }
+  .zzz span:nth-child(2) { animation-delay: 1s; font-size: 18px; }
+  .zzz span:nth-child(3) { animation-delay: 2s; font-size: 22px; }
+  @keyframes float { 0% { transform: translate(0,0); opacity: 0; } 20% { opacity: 1; } 100% { transform: translate(-18px,-40px); opacity: 0; } }
+
+  /* speech bubble */
+  .bubble {
+    position: absolute; left: -6px; top: 6px; max-width: 150px;
+    background: #fff; color: var(--ink); font-size: 13px; font-weight: 700;
+    padding: 7px 11px; border-radius: 14px; white-space: nowrap;
+    box-shadow: 0 2px 10px rgba(0,0,0,.18);
+    opacity: 0; transform: translateY(6px) scale(.9); transition: opacity .2s, transform .2s;
+    pointer-events: none;
+  }
+  .bubble::after {
+    content: ""; position: absolute; left: 34px; bottom: -7px;
+    border: 7px solid transparent; border-top-color: #fff; border-bottom: 0;
+  }
+  .bubble.show { opacity: 1; transform: translateY(0) scale(1); }
+
+  .heart {
+    position: absolute; color: #ff5d84; font-size: 18px; pointer-events: none;
+    animation: heart 1.2s ease-out forwards; text-shadow: 0 1px 2px rgba(0,0,0,.15);
+  }
+  @keyframes heart { 0% { transform: translate(0,0) scale(.5); opacity: 0; } 15% { opacity: 1; transform: translate(0,-8px) scale(1.1); } 100% { transform: translate(var(--dx), -70px) scale(.9); opacity: 0; } }
+</style>
+</head>
+<body>
+<div class="stage s-idle" id="stage">
+  <div class="mover" id="mover">
+    <div class="flip">
+      <div class="ball" id="ball"></div>
+      <div class="zzz"><span>z</span><span>z</span><span>Z</span></div>
+      <svg id="dog" viewBox="0 0 200 170" xmlns="http://www.w3.org/2000/svg" aria-label="golden retriever">
+        <defs>
+          <linearGradient id="fur" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#f2b860"/>
+            <stop offset="1" stop-color="#d9963c"/>
+          </linearGradient>
+          <linearGradient id="furDark" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#d48f38"/>
+            <stop offset="1" stop-color="#b8752a"/>
+          </linearGradient>
+        </defs>
+        <ellipse class="shadow" cx="108" cy="160" rx="64" ry="6" fill="rgba(0,0,0,.16)"/>
+        <g class="pup">
+          <!-- tail -->
+          <g class="body-layer">
+            <path class="tail" d="M150 98 C164 92 174 78 177 60 C179 50 189 52 189 62 C190 84 176 104 153 110 Z" fill="url(#furDark)"/>
+          </g>
+          <!-- far legs -->
+          <g class="body-layer">
+            <g class="leg leg-b"><rect x="70" y="112" width="13" height="38" rx="6.5" fill="#c88334"/><ellipse cx="75" cy="150" rx="9" ry="4.5" fill="#c88334"/></g>
+            <g class="leg leg-a"><rect x="133" y="112" width="13" height="38" rx="6.5" fill="#c88334"/><ellipse cx="138" cy="150" rx="9" ry="4.5" fill="#c88334"/></g>
+          </g>
+          <!-- body -->
+          <g class="body-layer">
+            <ellipse cx="114" cy="105" rx="46" ry="27" fill="url(#fur)"/>
+            <ellipse cx="142" cy="108" rx="21" ry="22" fill="url(#fur)"/>
+            <ellipse cx="114" cy="121" rx="32" ry="9" fill="#f7cf85" opacity=".75"/>
+            <ellipse cx="82" cy="90" rx="17" ry="20" fill="url(#fur)"/>
+            <ellipse cx="78" cy="106" rx="18" ry="22" fill="#f8d79a"/>
+            <path d="M70 84 Q83 95 96 82" stroke="#e0464c" stroke-width="6" fill="none" stroke-linecap="round"/>
+            <circle cx="84" cy="94" r="4" fill="#ffd34d" stroke="#d9a520" stroke-width="1.2"/>
+          </g>
+          <!-- near legs -->
+          <g class="body-layer">
+            <g class="leg leg-a"><rect x="82" y="112" width="14" height="38" rx="7" fill="url(#fur)"/><ellipse cx="88" cy="150" rx="10" ry="5" fill="#f2bd6a"/></g>
+            <g class="leg leg-b"><rect x="146" y="112" width="14" height="38" rx="7" fill="url(#fur)"/><ellipse cx="152" cy="150" rx="10" ry="5" fill="#f2bd6a"/></g>
+          </g>
+          <!-- head -->
+          <g class="body-layer">
+            <g class="head">
+              <circle cx="64" cy="64" r="27" fill="url(#fur)"/>
+              <ellipse cx="66" cy="50" rx="14" ry="9" fill="#f7c876" opacity=".7"/>
+              <ellipse cx="42" cy="76" rx="18" ry="13" fill="#f8d79a"/>
+              <path class="tongue" d="M35 84 Q36 99 42 98 Q48 97 47 84 Z" fill="#ff7d96"/>
+              <path d="M28 80 Q35 87 41 83 Q46 88 52 83" stroke="#5a3522" stroke-width="2" fill="none" stroke-linecap="round"/>
+              <ellipse cx="27" cy="71" rx="6.5" ry="5" fill="#3a2418"/>
+              <ellipse cx="25.5" cy="69.3" rx="2" ry="1.2" fill="#fff" opacity=".6"/>
+              <ellipse cx="59" cy="75" rx="5" ry="3" fill="#ff8a8a" opacity=".35"/>
+              <g class="eye-open">
+                <ellipse cx="53" cy="60" rx="4.6" ry="5.2" fill="#2b1a10"/>
+                <circle cx="54.6" cy="58.2" r="1.6" fill="#fff"/>
+              </g>
+              <path class="eye-closed" d="M48 60 Q53 65 58 60" stroke="#2b1a10" stroke-width="2.2" fill="none" stroke-linecap="round"/>
+              <path class="eye-happy" d="M48 62 Q53 55 58 62" stroke="#2b1a10" stroke-width="2.4" fill="none" stroke-linecap="round"/>
+              <path d="M47 51 Q52 48 58 50" stroke="#9b6326" stroke-width="2" fill="none" stroke-linecap="round"/>
+              <path class="ear" d="M70 40 C88 37 97 56 93 78 C91 91 78 93 76 82 C73 68 70 56 70 40 Z" fill="url(#furDark)"/>
+            </g>
+          </g>
+        </g>
+      </svg>
+    </div>
+    <div class="bubble" id="bubble"></div>
+  </div>
+</div>
+
+<script>
+(() => {
+  const stage = document.getElementById('stage');
+  const mover = document.getElementById('mover');
+  const bubble = document.getElementById('bubble');
+  const api = window.buddy || null;
+
+  const MIN_X = -100;     // how far left the dog may wander (px)
+  const OFF_X = 220;      // off-screen to the right
+  let x = 0;
+  let state = 'idle';
+  let timer = null;
+  let bubbleTimer = null;
+  let away = false;
+
+  const rand = (a, b) => a + Math.random() * (b - a);
+  const pick = (arr) => arr[Math.floor(Math.random() * arr.length)];
+
+  function setState(s) {
+    state = s;
+    stage.classList.remove('s-idle', 's-wag', 's-play', 's-roam', 's-sleep', 's-pet', 's-hello', 's-zoomies');
+    stage.classList.add('s-' + s);
+  }
+  function later(fn, ms) { clearTimeout(timer); timer = setTimeout(fn, ms); }
+
+  function say(text, ms = 2200) {
+    bubble.textContent = text;
+    bubble.classList.add('show');
+    clearTimeout(bubbleTimer);
+    bubbleTimer = setTimeout(() => bubble.classList.remove('show'), ms);
+  }
+
+  // Walk to a new x. speed in px/s. Returns ms the walk takes.
+  function walkTo(target, speed = 55) {
+    const dist = Math.abs(target - x);
+    const ms = Math.max(200, (dist / speed) * 1000);
+    stage.classList.toggle('facing-right', target > x);
+    mover.style.transition = `transform ${ms}ms linear`;
+    mover.style.transform = `translateX(${target}px)`;
+    stage.classList.add('walking');
+    x = target;
+    setTimeout(() => {
+      stage.classList.remove('walking');
+      stage.classList.remove('facing-right');
+    }, ms);
+    return ms;
+  }
+  function jumpTo(target) {
+    mover.style.transition = 'none';
+    mover.style.transform = `translateX(${target}px)`;
+    void mover.offsetWidth;
+    x = target;
+  }
+
+  // ---- behaviours ----
+  function idle() { setState('idle'); later(next, rand(4000, 8000)); }
+  function wag() {
+    setState('wag');
+    if (Math.random() < .4) say(pick(['Woof!', 'Hi hi hi!', 'Boop?', '*happy noises*', 'You\'re doing great!']));
+    later(next, rand(2500, 4500));
+  }
+  function play() {
+    setState('play');
+    if (Math.random() < .5) say(pick(['Ball! Ball! Ball!', 'Throw it!', 'Mine!']));
+    later(next, rand(4000, 7000));
+  }
+  function roam() {
+    setState('roam');
+    let target = rand(MIN_X, 0);
+    if (Math.abs(target - x) < 30) target = x > MIN_X / 2 ? MIN_X + 10 : -5;
+    const ms = walkTo(target);
+    later(next, ms + rand(300, 900));
+  }
+  function zoomies() {
+    setState('zoomies');
+    say('ZOOMIES!!', 1500);
+    const legs = [MIN_X, 0, MIN_X, 0];
+    let t = 0;
+    legs.forEach((tx) => { setTimeout(() => walkTo(tx, 260), t); t += (Math.abs(MIN_X) / 260) * 1000 + 60; });
+    later(() => { stage.classList.remove('facing-right'); wag(); }, t + 200);
+  }
+  function sleep() {
+    setState('sleep');
+    later(() => { say('*yawn*', 1500); later(idle, 1200); }, rand(15000, 30000));
+  }
+  function pet() {
+    const wasSleeping = state === 'sleep';
+    setState('pet');
+    say(wasSleeping ? '!! Oh hi!' : pick(['Pets!! ♥', 'More pets pls', 'Best human ever!', 'Hehe that tickles', '♥ ♥ ♥']));
+    later(next, 2400);
+  }
+  function hello() {
+    away = false;
+    clearTimeout(timer);
+    jumpTo(OFF_X);
+    setState('hello');
+    const ms = walkTo(0, 120);
+    setTimeout(() => say(pick(['Welcome back!', 'You\'re back!! ♥', 'Woof! Missed you!', 'Hiii! Let\'s play!']), 2800), ms);
+    later(() => wag(), ms + 2200);
+  }
+  function bye() {
+    clearTimeout(timer);
+    setState('roam');
+    say('See you soon!', 1200);
+    setTimeout(() => { walkTo(OFF_X, 160); }, 700);
+    away = true;
+  }
+  function awayNow() { clearTimeout(timer); away = true; jumpTo(OFF_X); setState('idle'); }
+
+  function next() {
+    if (away) return;
+    const r = Math.random();
+    if (r < .26) idle();
+    else if (r < .44) wag();
+    else if (r < .64) play();
+    else if (r < .86) roam();
+    else if (r < .92) zoomies();
+    else sleep();
+  }
+
+  // ---- interaction ----
+  function hearts(cx, cy) {
+    for (let i = 0; i < 5; i++) {
+      const h = document.createElement('div');
+      h.className = 'heart';
+      h.textContent = '♥';
+      h.style.left = (cx + rand(-14, 14)) + 'px';
+      h.style.top = (cy + rand(-10, 6)) + 'px';
+      h.style.setProperty('--dx', rand(-25, 25) + 'px');
+      h.style.animationDelay = (i * 90) + 'ms';
+      stage.appendChild(h);
+      setTimeout(() => h.remove(), 1600);
+    }
+  }
+  const isDog = (el) => !!(el && el.closest && el.closest('#dog'));
+
+  stage.addEventListener('click', (e) => {
+    if (!isDog(e.target) || away) return;
+    const r = stage.getBoundingClientRect();
+    hearts(e.clientX - r.left, e.clientY - r.top);
+    pet();
+  });
+
+  // Click-through everywhere except on the dog.
+  let over = false;
+  function setOver(v) {
+    if (v === over) return;
+    over = v;
+    stage.classList.toggle('is-hover', v);
+    if (api) api.setIgnore(!v);
+  }
+  document.addEventListener('mousemove', (e) => setOver(isDog(e.target)));
+  document.addEventListener('mouseleave', () => setOver(false));
+  if (api && api.onCursor) {
+    api.onCursor((pos) => setOver(pos ? isDog(document.elementFromPoint(pos.x, pos.y)) : false));
+  }
+
+  if (api) {
+    api.onEvent((ev) => {
+      ({ hello, bye, 'away-now': awayNow, pet, play, sleep, zoomies }[ev] || (() => {}))();
+    });
+  }
+  window.goldenBuddy = { hello, bye, pet, play, sleep, zoomies, roam, wag, idle };
+
+  hello();
+})();
+</script>
+</body>
+</html>
