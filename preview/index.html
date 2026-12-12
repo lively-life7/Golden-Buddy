@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Golden Buddy</title>
-<meta name="claude:search" content="A preview of Golden Buddy, a desktop pet app where an animated cartoon golden retriever lives in the bottom-right corner of the screen. Click the dog to pet it, or use the buttons to play fetch, trigger zoomies, nap, or simulate closing and opening the laptop lid. Looks like a laptop screen with a sunny wallpaper.">
+<meta name="claude:search" content="A preview of Golden Buddy, a desktop pet app where a pastel cartoon golden retriever sits facing you in the bottom-right corner of the screen. Hover to feed it, give it water, throw it a ball or pet it; it gets hungry and thirsty over time. Buttons also simulate closing and opening the laptop lid. Looks like a laptop screen with a sunny wallpaper.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&display=swap" rel="stylesheet">
 <style>
@@ -23,135 +23,151 @@ h1{font-size:clamp(32px,6vw,52px);line-height:1.05;margin:0 0 6px;font-weight:70
 .win{position:absolute;left:6%;top:30%;width:min(46%,380px);background:#fff;border-radius:10px;box-shadow:0 10px 30px rgba(0,0,0,.15);color:#3a2418;font-size:14px}
 .win b{display:block;background:#f1f1f4;border-radius:10px 10px 0 0;padding:7px 12px;font-weight:600}
 .win p{margin:0;padding:12px}
-.bar{position:absolute;left:0;right:0;bottom:0;height:30px;background:rgba(255,255,255,.55);backdrop-filter:blur(8px)}
+.tbar{position:absolute;left:0;right:0;bottom:0;height:30px;background:rgba(255,255,255,.55);backdrop-filter:blur(8px)}
 .lid{position:absolute;inset:0;background:#111;opacity:0;pointer-events:none;transition:opacity .5s;display:grid;place-items:center;color:#777;font-size:15px}
 .lid.on{opacity:1}
 .base{height:16px;margin:0 -40px;background:linear-gradient(#d9d9de,#a9a9b0);border-radius:0 0 18px 18px}
 .btns{display:flex;flex-wrap:wrap;gap:10px;margin:28px 0 8px}
-button{font:600 16px Fredoka,system-ui,sans-serif;min-height:44px;padding:0 18px;border-radius:999px;border:2px solid var(--acc);background:var(--card);color:var(--ink);cursor:pointer}
-button.main{background:var(--acc);color:#3a2418}
-button:focus-visible{outline:3px solid #3a2418;outline-offset:2px}
+.btns button{font:600 16px Fredoka,system-ui,sans-serif;min-height:44px;padding:0 18px;border-radius:999px;border:2px solid var(--acc);background:var(--card);color:var(--ink);cursor:pointer}
+.btns button.main{background:var(--acc);color:#3a2418}
+.btns button:focus-visible{outline:3px solid #3a2418;outline-offset:2px}
 .note{font-size:14px;opacity:.8;margin:6px 0 0}
 
-  :root {
-    --gold: #e9a94c;
-    --gold-dark: #c98530;
-    --gold-light: #f8d79a;
-    --ink: #3a2418;
-  }
-    .stage { position: absolute; right: 0; bottom: 0; width: 280px; height: 230px; margin-left: auto; overflow: hidden; }
+    .stage { position: absolute; right: 0; bottom: 0; width: 200px; height: 200px; margin-left: auto; overflow: hidden; }
 
-  /* mover = horizontal position, flip = facing direction */
-  .mover {
-    position: absolute; right: 0; bottom: 2px; width: 180px; height: 200px;
-    transform: translateX(0); transition: transform 2s linear;
-  }
-  .flip { position: absolute; inset: 0; transition: transform .25s; }
-  .facing-right .flip { transform: scaleX(-1); }
+  /* ---------- dog ---------- */
+  .mover { position: absolute; inset: 0; transform: translate(0, 0); transition: transform 1s ease; }
+  .flip { position: absolute; inset: 0; transform-style: preserve-3d; }
+  .s-spin .flip { animation: spin .9s ease-in-out; }
+  @keyframes spin { 0% { transform: rotateY(0) translateY(0); } 50% { transform: rotateY(180deg) translateY(-14px); } 100% { transform: rotateY(360deg) translateY(0); } }
 
-  #dog {
-    position: absolute; left: 4px; bottom: 0; width: 170px; height: 145px;
-    overflow: visible; pointer-events: none;
-  }
+  #dog { position: absolute; left: 62px; bottom: 0; width: 116px; height: 116px; overflow: visible; pointer-events: none; }
   #dog * { transform-box: fill-box; pointer-events: visiblePainted; }
   #dog .shadow { pointer-events: none; }
   .is-hover #dog { cursor: pointer; }
 
-  /* whole-dog motion layer */
-  .pup { transform-origin: 50% 100%; animation: breathe 3.2s ease-in-out infinite; }
-  @keyframes breathe { 0%,100% { transform: scale(1,1); } 50% { transform: scale(1.01,1.025); } }
+  .pup { transform-origin: 50% 100%; animation: breathe 3.4s ease-in-out infinite; }
+  @keyframes breathe { 0%,100% { transform: scale(1,1); } 50% { transform: scale(1.012,1.03); } }
+  .s-sleep .pup { animation-duration: 5s; }
+  .s-catch .pup { animation: jump .55s cubic-bezier(.3,.7,.4,1); }
+  @keyframes jump { 0%,100% { transform: translateY(0) scale(1.04,.96); } 45% { transform: translateY(-30px) scale(.97,1.04); } }
+  .walking .pup { animation: hopwalk .3s ease-in-out infinite alternate; }
+  @keyframes hopwalk { from { transform: translateY(0); } to { transform: translateY(-7px); } }
 
-  .tail { transform-origin: 0% 85%; animation: wag 1.4s ease-in-out infinite; }
-  @keyframes wag { 0%,100% { transform: rotate(-10deg); } 50% { transform: rotate(16deg); } }
-  .s-wag .tail, .s-pet .tail, .s-play .tail, .s-hello .tail, .is-hover .tail { animation-duration: .22s; }
-  .s-sleep .tail { animation: none; transform: rotate(62deg); transition: transform .8s; }
+  .tail { transform-origin: 0% 100%; animation: wag 1.5s ease-in-out infinite; }
+  @keyframes wag { 0%,100% { transform: rotate(-6deg); } 50% { transform: rotate(14deg); } }
+  .s-happy .tail, .s-hello .tail, .s-catch .tail, .s-hold .tail, .is-hover .tail { animation-duration: .24s; }
+  .s-sleep .tail { animation: none; }
 
-  .head { transform-origin: 85% 85%; transition: transform .45s ease; }
-  .s-idle .head { animation: look 7s ease-in-out infinite; }
-  @keyframes look { 0%,40%,100% { transform: rotate(0); } 50%,70% { transform: rotate(-9deg); } 80% { transform: rotate(4deg); } }
-  .s-pet .head, .is-hover .head { transform: rotate(8deg); }
-  .s-play .head { transform: rotate(-12deg); }
-  .s-sleep .head { transform: translate(-4px, 22px) rotate(6deg); }
+  .head { transform-origin: 50% 95%; transition: transform .45s ease; }
+  .s-idle .head { animation: tilt 9s ease-in-out infinite; }
+  @keyframes tilt { 0%,45%,100% { transform: rotate(0); } 52%,66% { transform: rotate(-10deg); } 76%,88% { transform: rotate(7deg); } }
+  .s-happy .head, .is-hover .head { transform: rotate(-6deg); }
+  .s-sleep .head { transform: translateY(6px) rotate(6deg); }
+  .s-eat .head, .s-drink .head { transform: translateY(30px) scale(.96); }
+  .s-eat .muncher { animation: munch .28s ease-in-out infinite alternate; transform-origin: 50% 100%; }
+  @keyframes munch { from { transform: translateY(0); } to { transform: translateY(3px) scaleY(.97); } }
+  .s-hold .head { transform: rotate(4deg); }
 
-  .ear { transform-origin: 30% 5%; animation: ear 3.2s ease-in-out infinite; }
-  @keyframes ear { 0%,100% { transform: rotate(0); } 50% { transform: rotate(4deg); } }
-  .s-play .ear, .s-roam .ear, .s-hello .ear, .s-zoomies .ear { animation: flop .35s ease-in-out infinite alternate; }
-  @keyframes flop { from { transform: rotate(-6deg); } to { transform: rotate(12deg); } }
+  .ear-l { transform-origin: 70% 5%; } .ear-r { transform-origin: 30% 5%; }
+  .ear-l, .ear-r { animation: ear 3.4s ease-in-out infinite; }
+  .ear-r { animation-delay: -1.7s; }
+  @keyframes ear { 0%,100% { transform: rotate(0); } 50% { transform: rotate(3deg); } }
+  .s-catch .ear-l, .s-catch .ear-r, .s-hello .ear-l, .s-hello .ear-r, .walking .ear-l, .walking .ear-r { animation: flop .25s ease-in-out infinite alternate; }
+  @keyframes flop { from { transform: rotate(-7deg); } to { transform: rotate(9deg); } }
 
-  .eye-open { transform-origin: 50% 50%; animation: blink 4.6s infinite; }
-  @keyframes blink { 0%,94%,100% { transform: scaleY(1); } 96% { transform: scaleY(.1); } }
-  .eye-closed, .eye-happy, .zzz, .tongue { opacity: 0; }
-  .s-sleep .eye-open, .s-pet .eye-open { opacity: 0; }
-  .s-sleep .eye-closed { opacity: 1; }
-  .s-pet .eye-happy { opacity: 1; }
+  .eye-open { transform-origin: 50% 50%; animation: blink 5s infinite; }
+  @keyframes blink { 0%,95%,100% { transform: scaleY(1); } 97% { transform: scaleY(.1); } }
+  .eye-closed, .eye-happy, .tongue, .ball-mouth, .brow-sad { opacity: 0; }
+  .s-sleep .eye-open, .s-happy .eye-open, .s-eat .eye-open, .s-drink .eye-open, .s-hold .eye-open { opacity: 0; }
+  .s-sleep .eye-closed, .s-drink .eye-closed { opacity: 1; }
+  .s-happy .eye-happy, .s-eat .eye-happy, .s-hold .eye-happy { opacity: 1; }
+  .needy .brow { opacity: 0; } .needy .brow-sad { opacity: 1; }
+  .s-happy .brow-sad, .s-eat .brow-sad, .s-drink .brow-sad { opacity: 0; }
+  .s-happy .brow, .s-eat .brow, .s-drink .brow { opacity: 1; }
+  .s-hold .ball-mouth { opacity: 1; }
 
   .tongue { transform-origin: 50% 0%; transform: scaleY(0); transition: transform .25s, opacity .25s; }
-  .s-pet .tongue, .s-play .tongue, .s-zoomies .tongue, .s-hello .tongue { opacity: 1; transform: scaleY(1); }
+  .s-happy .tongue, .s-hello .tongue, .s-catch .tongue { opacity: 1; transform: scaleY(1); }
+  .s-drink .tongue { opacity: 1; animation: lap .32s ease-in-out infinite alternate; }
+  @keyframes lap { from { transform: scaleY(.6); } to { transform: scaleY(1.5); } }
+  .blush { transition: opacity .3s; opacity: .5; }
+  .s-happy .blush, .s-hold .blush { opacity: .9; }
 
-  .body-layer { transition: transform .8s ease; }
-  .s-sleep .body-layer { transform: translateY(20px); }
-  .leg { transform-origin: 50% 0%; transition: transform .8s ease; }
-  .s-sleep .leg { transform: scaleY(.3); }
-
-  .walking .leg-a { animation: step .32s ease-in-out infinite alternate; }
-  .walking .leg-b { animation: step .32s ease-in-out infinite alternate-reverse; }
-  .s-zoomies .walking .leg-a, .s-zoomies.walking .leg-a { animation-duration: .16s; }
-  .s-zoomies .walking .leg-b, .s-zoomies.walking .leg-b { animation-duration: .16s; }
-  @keyframes step { from { transform: rotate(-20deg); } to { transform: rotate(20deg); } }
-  .walking .pup { animation: trot .32s ease-in-out infinite alternate; }
-  @keyframes trot { from { transform: translateY(0); } to { transform: translateY(-3px); } }
-
-  .s-play .pup, .s-pet .pup { animation: hop .7s cubic-bezier(.3,.6,.4,1) infinite; }
-  @keyframes hop { 0%,100% { transform: translateY(0) scale(1.03,.97); } 45% { transform: translateY(-16px) scale(.98,1.03); } }
-  .s-pet .pup { animation-duration: .5s; animation-iteration-count: 3; }
-
-  /* ball */
-  .ball {
-    position: absolute; left: -2px; bottom: 6px; width: 20px; height: 20px; border-radius: 50%;
-    background: radial-gradient(circle at 35% 30%, #f4ff8a, #c6e02c 55%, #8fae12);
-    box-shadow: inset 0 0 0 2px rgba(255,255,255,.0);
-    opacity: 0; transition: opacity .3s;
-  }
-  .ball::after {
-    content: ""; position: absolute; inset: 3px; border-radius: 50%;
-    border: 2px solid rgba(255,255,255,.85); border-left-color: transparent; border-bottom-color: transparent;
-    transform: rotate(20deg);
-  }
-  .s-play .ball { opacity: 1; animation: bounce .7s cubic-bezier(.3,.6,.4,1) infinite; animation-delay: -.35s; }
-  @keyframes bounce {
-    0%,100% { transform: translateY(0) scale(1.15,.85); }
-    12% { transform: translateY(-8px) scale(1,1); }
-    50% { transform: translateY(-62px) rotate(180deg); }
-  }
-
-  /* zzz */
-  .zzz { position: absolute; left: 6px; top: 40px; font-weight: 800; color: #7a8fbf; transition: opacity .6s; }
-  .s-sleep .zzz { opacity: 1; }
-  .zzz span { position: absolute; animation: float 3s linear infinite; opacity: 0; }
-  .zzz span:nth-child(2) { animation-delay: 1s; font-size: 18px; }
-  .zzz span:nth-child(3) { animation-delay: 2s; font-size: 22px; }
-  @keyframes float { 0% { transform: translate(0,0); opacity: 0; } 20% { opacity: 1; } 100% { transform: translate(-18px,-40px); opacity: 0; } }
-
-  /* speech bubble */
-  .bubble {
-    position: absolute; left: -6px; top: 6px; max-width: 150px;
-    background: #fff; color: var(--ink); font-size: 13px; font-weight: 700;
-    padding: 7px 11px; border-radius: 14px; white-space: nowrap;
-    box-shadow: 0 2px 10px rgba(0,0,0,.18);
-    opacity: 0; transform: translateY(6px) scale(.9); transition: opacity .2s, transform .2s;
+  /* ---------- props ---------- */
+  .bowl {
+    position: absolute; left: 95px; bottom: -2px; width: 50px; height: 26px;
+    transform: translateY(40px); transition: transform .45s cubic-bezier(.3,1.4,.5,1), opacity .4s; opacity: 0;
     pointer-events: none;
   }
-  .bubble::after {
-    content: ""; position: absolute; left: 34px; bottom: -7px;
-    border: 7px solid transparent; border-top-color: #fff; border-bottom: 0;
-  }
-  .bubble.show { opacity: 1; transform: translateY(0) scale(1); }
+  .bowl.show { transform: translateY(0); opacity: 1; }
+  .bowl svg { width: 100%; height: 100%; overflow: visible; }
+  .kib { transition: opacity .2s, transform .2s; transform-box: fill-box; transform-origin: center; }
+  .kib.gone { opacity: 0; transform: translateY(-6px) scale(.4); }
+  .water { transform-box: fill-box; transform-origin: 50% 100%; transition: transform 2.6s linear; }
+  .drained .water { transform: scaleY(.25); }
 
-  .heart {
-    position: absolute; color: #ff5d84; font-size: 18px; pointer-events: none;
-    animation: heart 1.2s ease-out forwards; text-shadow: 0 1px 2px rgba(0,0,0,.15);
+  .ball {
+    position: absolute; left: 0; top: 0; width: 16px; height: 16px; border-radius: 50%;
+    background: radial-gradient(circle at 35% 30%, #e3fff4, #a9e6cf 55%, #79c9ad);
+    border: 1.5px solid #8b6343; box-sizing: border-box; display: none; cursor: pointer;
   }
-  @keyframes heart { 0% { transform: translate(0,0) scale(.5); opacity: 0; } 15% { opacity: 1; transform: translate(0,-8px) scale(1.1); } 100% { transform: translate(var(--dx), -70px) scale(.9); opacity: 0; } }
+  .ball.show { display: block; }
+
+  .crumb, .drop {
+    position: absolute; width: 4px; height: 4px; border-radius: 50%; pointer-events: none;
+    animation: pop .7s ease-out forwards;
+  }
+  .crumb { background: #c98a4b; } .drop { background: #8fd3ef; width: 4px; height: 5px; }
+  @keyframes pop { 0% { transform: translate(0,0); opacity: 1; } 100% { transform: translate(var(--dx), -18px); opacity: 0; } }
+
+  .zzz { position: absolute; left: 150px; top: 82px; font-weight: 800; color: #9fb0d8; opacity: 0; transition: opacity .6s; pointer-events: none; font-size: 11px; }
+  .s-sleep .zzz { opacity: 1; }
+  .zzz span { position: absolute; animation: float 3s linear infinite; opacity: 0; }
+  .zzz span:nth-child(2) { animation-delay: 1s; font-size: 14px; }
+  .zzz span:nth-child(3) { animation-delay: 2s; font-size: 17px; }
+  @keyframes float { 0% { transform: translate(0,0); opacity: 0; } 20% { opacity: 1; } 100% { transform: translate(14px,-34px); opacity: 0; } }
+
+  /* ---------- bubbles ---------- */
+  .bubble {
+    position: absolute; left: 50%; top: 52px; transform: translate(-50%, 6px) scale(.9);
+    background: #fffaf1; color: #6b4428; font-size: 12px; font-weight: 700;
+    padding: 5px 10px; border-radius: 12px; white-space: nowrap; border: 1.5px solid #e6c9a2;
+    box-shadow: 0 2px 8px rgba(120,80,40,.18); opacity: 0; transition: opacity .2s, transform .2s; pointer-events: none;
+  }
+  .bubble.show { opacity: 1; transform: translate(-50%, 0) scale(1); }
+  .think {
+    position: absolute; left: 150px; top: 58px; width: 30px; height: 30px; border-radius: 50%;
+    background: #fffaf1; border: 1.5px solid #e6c9a2; display: grid; place-items: center;
+    opacity: 0; transform: scale(.6); transition: opacity .3s, transform .3s; pointer-events: none;
+  }
+  .think::before, .think::after { content: ""; position: absolute; background: #fffaf1; border: 1.5px solid #e6c9a2; border-radius: 50%; }
+  .think::before { width: 8px; height: 8px; left: -2px; bottom: -6px; }
+  .think::after { width: 5px; height: 5px; left: -8px; bottom: -11px; }
+  .think.show { opacity: 1; transform: scale(1); }
+  .think svg { width: 18px; height: 18px; }
+
+  .heart { position: absolute; color: #f58fa8; font-size: 14px; pointer-events: none; animation: heart 1.2s ease-out forwards; }
+  @keyframes heart { 0% { transform: translate(0,0) scale(.5); opacity: 0; } 15% { opacity: 1; transform: translate(0,-6px) scale(1.1); } 100% { transform: translate(var(--dx), -52px) scale(.9); opacity: 0; } }
+
+  /* ---------- action bar ---------- */
+  .bar {
+    position: absolute; left: 6px; bottom: 8px; display: flex; flex-direction: column; gap: 6px;
+    opacity: 0; transform: translateX(-8px); transition: opacity .2s, transform .2s; pointer-events: none;
+  }
+  .bar.show { opacity: 1; transform: translateX(0); pointer-events: auto; }
+  .act {
+    --lv: 100; --c: #f2b2c0;
+    width: 32px; height: 32px; border-radius: 50%; border: 0; padding: 3px; cursor: pointer;
+    background: conic-gradient(var(--c) calc(var(--lv) * 1%), #efe3d2 0);
+    box-shadow: 0 2px 6px rgba(120,80,40,.2); transition: transform .15s;
+  }
+  .act:hover { transform: scale(1.12); }
+  .act span { display: grid; place-items: center; width: 100%; height: 100%; border-radius: 50%; background: #fffaf1; }
+  .act svg { width: 17px; height: 17px; }
+  .act[data-a="water"] { --c: #8fd3ef; } .act[data-a="ball"] { --c: #8fd8bd; } .act[data-a="pet"] { --c: #f58fa8; }
+  .act.low { animation: nudge 1.2s ease-in-out infinite; }
+  @keyframes nudge { 0%,100% { transform: scale(1); } 50% { transform: scale(1.12); } }
 
 .stage{bottom:30px}
 @media(max-width:560px){.stage{transform:scale(.8);transform-origin:100% 100%}.win{display:none}}
@@ -161,80 +177,90 @@ button:focus-visible{outline:3px solid #3a2418;outline-offset:2px}
 <body>
 <main>
 <h1>Golden Buddy</h1>
-<p class="lead">A golden retriever who lives in the corner of your screen. Click the dog to give it pets.</p>
+<p class="lead">A golden retriever who lives in the corner of your screen. Hover over the dog for food, water, ball and pets, or click it for a cuddle.</p>
 <div class="laptop"><div class="screen" id="screen">
  <div class="sun"></div>
  <div class="hill" style="left:-10%;width:60%;height:28%"></div>
  <div class="hill" style="left:40%;width:75%;height:22%;background:#6db74c"></div>
  <div class="win"><b>notes.txt</b><p>Remember to drink water. And pet the dog.</p></div>
- <div class="bar"></div>
+ <div class="tbar"></div>
  <div class="stage s-idle" id="stage">
   <div class="mover" id="mover">
     <div class="flip">
-      <div class="ball" id="ball"></div>
-      <div class="zzz"><span>z</span><span>z</span><span>Z</span></div>
-      <svg id="dog" viewBox="0 0 200 170" xmlns="http://www.w3.org/2000/svg" aria-label="golden retriever">
-        <defs>
-          <linearGradient id="fur" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0" stop-color="#f2b860"/>
-            <stop offset="1" stop-color="#d9963c"/>
-          </linearGradient>
-          <linearGradient id="furDark" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0" stop-color="#d48f38"/>
-            <stop offset="1" stop-color="#b8752a"/>
-          </linearGradient>
-        </defs>
-        <ellipse class="shadow" cx="108" cy="160" rx="64" ry="6" fill="rgba(0,0,0,.16)"/>
+      <svg id="dog" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg" aria-label="golden retriever"
+           stroke="#8b6343" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round">
+        <ellipse class="shadow" cx="100" cy="191" rx="56" ry="5" fill="rgba(120,80,40,.15)" stroke="none"/>
         <g class="pup">
           <!-- tail -->
-          <g class="body-layer">
-            <path class="tail" d="M150 98 C164 92 174 78 177 60 C179 50 189 52 189 62 C190 84 176 104 153 110 Z" fill="url(#furDark)"/>
-          </g>
-          <!-- far legs -->
-          <g class="body-layer">
-            <g class="leg leg-b"><rect x="70" y="112" width="13" height="38" rx="6.5" fill="#c88334"/><ellipse cx="75" cy="150" rx="9" ry="4.5" fill="#c88334"/></g>
-            <g class="leg leg-a"><rect x="133" y="112" width="13" height="38" rx="6.5" fill="#c88334"/><ellipse cx="138" cy="150" rx="9" ry="4.5" fill="#c88334"/></g>
-          </g>
+          <path class="tail" d="M138 172 C156 170 168 158 174 140 C176 133 183 131 185 137 C186 141 183 143 184 147 C186 151 182 154 182 157 C180 169 166 182 142 184 Z" fill="#f2cf92"/>
           <!-- body -->
-          <g class="body-layer">
-            <ellipse cx="114" cy="105" rx="46" ry="27" fill="url(#fur)"/>
-            <ellipse cx="142" cy="108" rx="21" ry="22" fill="url(#fur)"/>
-            <ellipse cx="114" cy="121" rx="32" ry="9" fill="#f7cf85" opacity=".75"/>
-            <ellipse cx="82" cy="90" rx="17" ry="20" fill="url(#fur)"/>
-            <ellipse cx="78" cy="106" rx="18" ry="22" fill="#f8d79a"/>
-            <path d="M70 84 Q83 95 96 82" stroke="#e0464c" stroke-width="6" fill="none" stroke-linecap="round"/>
-            <circle cx="84" cy="94" r="4" fill="#ffd34d" stroke="#d9a520" stroke-width="1.2"/>
-          </g>
-          <!-- near legs -->
-          <g class="body-layer">
-            <g class="leg leg-a"><rect x="82" y="112" width="14" height="38" rx="7" fill="url(#fur)"/><ellipse cx="88" cy="150" rx="10" ry="5" fill="#f2bd6a"/></g>
-            <g class="leg leg-b"><rect x="146" y="112" width="14" height="38" rx="7" fill="url(#fur)"/><ellipse cx="152" cy="150" rx="10" ry="5" fill="#f2bd6a"/></g>
-          </g>
+          <path d="M70 112 C58 128 52 158 56 186 L144 186 C148 158 142 128 130 112 Z" fill="#f6dba6"/>
+          <ellipse cx="62" cy="176" rx="15" ry="13" fill="#f2cf92"/>
+          <ellipse cx="138" cy="176" rx="15" ry="13" fill="#f2cf92"/>
+          <path d="M84 120 Q86 132 90 136 Q92 144 100 150 Q108 144 110 136 Q114 132 116 120 Z" fill="#fcecca" stroke="none"/>
+          <path d="M92 140 q2 4 0 8 M108 140 q-2 4 0 8 M100 152 q2 4 0 8" fill="none" stroke-width="1.4" opacity=".6"/>
+          <!-- front legs + paws -->
+          <path d="M80 140 C78 160 78 176 80 186 L94 186 C96 172 96 156 94 142 Z" fill="#f6dba6"/>
+          <path d="M120 140 C122 160 122 176 120 186 L106 186 C104 172 104 156 106 142 Z" fill="#f6dba6"/>
+          <ellipse cx="87" cy="186" rx="11" ry="5.5" fill="#fbe6bd"/>
+          <ellipse cx="113" cy="186" rx="11" ry="5.5" fill="#fbe6bd"/>
+          <path d="M84 183 v5 M90 183 v5 M110 183 v5 M116 183 v5" stroke-width="1.3"/>
+          <!-- bandana -->
+          <path d="M70 113 Q100 128 130 113 Q124 126 100 146 Q76 126 70 113 Z" fill="#f6bcc8"/>
+          <circle cx="92" cy="124" r="1.6" fill="#fff" stroke="none"/><circle cx="104" cy="130" r="1.6" fill="#fff" stroke="none"/><circle cx="110" cy="122" r="1.6" fill="#fff" stroke="none"/><circle cx="99" cy="138" r="1.4" fill="#fff" stroke="none"/>
           <!-- head -->
-          <g class="body-layer">
-            <g class="head">
-              <circle cx="64" cy="64" r="27" fill="url(#fur)"/>
-              <ellipse cx="66" cy="50" rx="14" ry="9" fill="#f7c876" opacity=".7"/>
-              <ellipse cx="42" cy="76" rx="18" ry="13" fill="#f8d79a"/>
-              <path class="tongue" d="M35 84 Q36 99 42 98 Q48 97 47 84 Z" fill="#ff7d96"/>
-              <path d="M28 80 Q35 87 41 83 Q46 88 52 83" stroke="#5a3522" stroke-width="2" fill="none" stroke-linecap="round"/>
-              <ellipse cx="27" cy="71" rx="6.5" ry="5" fill="#3a2418"/>
-              <ellipse cx="25.5" cy="69.3" rx="2" ry="1.2" fill="#fff" opacity=".6"/>
-              <ellipse cx="59" cy="75" rx="5" ry="3" fill="#ff8a8a" opacity=".35"/>
-              <g class="eye-open">
-                <ellipse cx="53" cy="60" rx="4.6" ry="5.2" fill="#2b1a10"/>
-                <circle cx="54.6" cy="58.2" r="1.6" fill="#fff"/>
-              </g>
-              <path class="eye-closed" d="M48 60 Q53 65 58 60" stroke="#2b1a10" stroke-width="2.2" fill="none" stroke-linecap="round"/>
-              <path class="eye-happy" d="M48 62 Q53 55 58 62" stroke="#2b1a10" stroke-width="2.4" fill="none" stroke-linecap="round"/>
-              <path d="M47 51 Q52 48 58 50" stroke="#9b6326" stroke-width="2" fill="none" stroke-linecap="round"/>
-              <path class="ear" d="M70 40 C88 37 97 56 93 78 C91 91 78 93 76 82 C73 68 70 56 70 40 Z" fill="url(#furDark)"/>
+          <g class="head"><g class="muncher">
+            <path class="ear-l" d="M70 50 C56 50 46 60 44 76 C42 90 44 104 50 114 C52 119 56 117 57 113 C59 118 64 118 65 112 C68 115 72 112 71 106 C74 96 76 74 74 58 Z" fill="#efc583"/>
+            <path class="ear-r" d="M130 50 C144 50 154 60 156 76 C158 90 156 104 150 114 C148 119 144 117 143 113 C141 118 136 118 135 112 C132 115 128 112 129 106 C126 96 124 74 126 58 Z" fill="#efc583"/>
+            <path d="M64 70 C64 50 80 40 96 40 Q99 33 102 39 Q106 33 108 41 C124 43 136 54 136 72 C136 84 140 96 132 106 C124 116 112 120 100 120 C88 120 76 116 68 106 C60 96 64 84 64 70 Z" fill="#f6dba6"/>
+            <path d="M90 50 q3 -3 6 0 M104 48 q3 -3 6 0" fill="none" stroke-width="1.3" opacity=".55"/>
+            <ellipse cx="100" cy="99" rx="20" ry="14" fill="#fcecca" stroke="none"/>
+            <ellipse class="blush" cx="77" cy="93" rx="7" ry="4.5" fill="#f5a3a0" stroke="none"/>
+            <ellipse class="blush" cx="123" cy="93" rx="7" ry="4.5" fill="#f5a3a0" stroke="none"/>
+            <path class="tongue" d="M95 103 Q95 115 100 115 Q105 115 105 103 Z" fill="#f28ea3" stroke-width="1.6"/>
+            <path d="M100 97 L100 101 M90 100 Q95 106 100 101 Q105 106 110 100" fill="none"/>
+            <path d="M92 88 Q100 82 108 88 Q107 95 100 97 Q93 95 92 88 Z" fill="#5b3a2c" stroke="#4a2e22"/>
+            <ellipse cx="97" cy="87" rx="2.4" ry="1.2" fill="#fff" opacity=".55" stroke="none"/>
+            <circle class="ball-mouth" cx="100" cy="106" r="11" fill="#a9e6cf" stroke="#8b6343"/>
+            <g class="eye-open" stroke="none">
+              <ellipse cx="86" cy="76" rx="4.6" ry="5.4" fill="#3a2418"/><circle cx="87.6" cy="74" r="1.6" fill="#fff"/>
+              <ellipse cx="114" cy="76" rx="4.6" ry="5.4" fill="#3a2418"/><circle cx="115.6" cy="74" r="1.6" fill="#fff"/>
             </g>
-          </g>
+            <path class="eye-happy" d="M81 78 Q86 71 91 78 M109 78 Q114 71 119 78" fill="none" stroke="#3a2418" stroke-width="2.4"/>
+            <path class="eye-closed" d="M81 75 Q86 81 91 75 M109 75 Q114 81 119 75" fill="none" stroke="#3a2418" stroke-width="2.4"/>
+            <path class="brow" d="M81 66 Q86 63 90 65 M110 65 Q114 63 119 66" fill="none" stroke-width="1.6"/>
+            <path class="brow-sad" d="M81 64 Q86 65 90 68 M110 68 Q114 65 119 64" fill="none" stroke-width="1.6"/>
+          </g></g>
         </g>
       </svg>
+
+      <div class="bowl" id="food">
+        <svg viewBox="0 0 50 26" stroke="#8b6343" stroke-width="1.5" stroke-linejoin="round">
+          <circle class="kib" cx="15" cy="9" r="3.4" fill="#c98a4b"/><circle class="kib" cx="22" cy="7" r="3.4" fill="#b87838"/>
+          <circle class="kib" cx="29" cy="8" r="3.4" fill="#c98a4b"/><circle class="kib" cx="36" cy="9.5" r="3.4" fill="#b87838"/>
+          <circle class="kib" cx="25" cy="3" r="3.4" fill="#d69a5a"/>
+          <path d="M3 11 H47 L42 24 H8 Z" fill="#f6bcc8"/><path d="M3 11 H47" stroke-width="2"/>
+          <path d="M14 18 h3 M24 18 h3 M34 18 h3" stroke="#fff" stroke-width="2"/>
+        </svg>
+      </div>
+      <div class="bowl" id="waterBowl">
+        <svg viewBox="0 0 50 26" stroke="#8b6343" stroke-width="1.5" stroke-linejoin="round">
+          <rect class="water" x="6" y="4" width="38" height="8" rx="3" fill="#a8def2" stroke="none"/>
+          <path d="M3 11 H47 L42 24 H8 Z" fill="#a9e6cf"/><path d="M3 11 H47" stroke-width="2"/>
+          <path d="M18 17 q3 -3 6 0 q3 3 6 0" fill="none" stroke="#fff" stroke-width="1.6"/>
+        </svg>
+      </div>
+      <div class="zzz"><span>z</span><span>z</span><span>Z</span></div>
     </div>
-    <div class="bubble" id="bubble"></div>
+  </div>
+  <div class="ball hit" id="ball" title="Throw the ball"></div>
+  <div class="think" id="think"></div>
+  <div class="bubble" id="bubble"></div>
+  <div class="bar hit" id="bar">
+    <button class="act" data-a="feed" title="Feed"><span><svg viewBox="0 0 24 24" stroke="#8b6343" stroke-width="1.4" stroke-linejoin="round"><circle cx="9" cy="10" r="2.3" fill="#c98a4b"/><circle cx="14.5" cy="9.5" r="2.3" fill="#b87838"/><path d="M3 12h18l-2.5 7h-13z" fill="#f6bcc8"/></svg></span></button>
+    <button class="act" data-a="water" title="Give water"><span><svg viewBox="0 0 24 24" stroke="#8b6343" stroke-width="1.4" stroke-linejoin="round"><path d="M12 3C12 3 6 10.5 6 14.5a6 6 0 0 0 12 0C18 10.5 12 3 12 3z" fill="#a8def2"/></svg></span></button>
+    <button class="act" data-a="ball" title="Play ball"><span><svg viewBox="0 0 24 24" stroke="#8b6343" stroke-width="1.4"><circle cx="12" cy="12" r="8" fill="#a9e6cf"/><path d="M5.5 8.5q6.5 3.5 13 0M5.5 15.5q6.5-3.5 13 0" fill="none" stroke="#fff" stroke-width="1.6"/></svg></span></button>
+    <button class="act" data-a="pet" title="Pet"><span><svg viewBox="0 0 24 24" stroke="#8b6343" stroke-width="1.4" stroke-linejoin="round"><path d="M12 20s-7-4.4-7-9.5A3.8 3.8 0 0 1 12 8a3.8 3.8 0 0 1 7 2.5C19 15.6 12 20 12 20z" fill="#f6bcc8"/></svg></span></button>
   </div>
 </div>
 
@@ -243,178 +269,268 @@ button:focus-visible{outline:3px solid #3a2418;outline-offset:2px}
 <div class="base"></div>
 <div class="btns">
  <button class="main" id="lidBtn">Close the lid</button>
+ <button data-a="feed">Feed</button>
+ <button data-a="water">Give water</button>
+ <button data-a="ball">Throw the ball</button>
  <button data-a="pet">Pet</button>
- <button data-a="play">Play fetch</button>
- <button data-a="zoomies">Zoomies</button>
- <button data-a="roam">Go for a walk</button>
+ <button data-a="spin">Spin</button>
  <button data-a="sleep">Nap time</button>
 </div>
-<p class="note">This is a preview in your browser. The desktop app shows the same dog above all your windows, lets clicks pass through everywhere except the dog, and starts when you log in.</p>
+<p class="note">This is a preview in your browser. The desktop app shows the same dog at this size above all your windows, lets clicks pass through everywhere except the dog, and starts when you log in.</p>
 </main>
 <script>
 (() => {
-  const stage = document.getElementById('stage');
-  const mover = document.getElementById('mover');
-  const bubble = document.getElementById('bubble');
+  const $ = (id) => document.getElementById(id);
+  const stage = $('stage'), mover = $('mover'), bubble = $('bubble'), think = $('think'), bar = $('bar');
+  const ball = $('ball'), food = $('food'), waterBowl = $('waterBowl'), dogSvg = $('dog');
   const api = window.buddy || null;
-
-  const MIN_X = -100;     // how far left the dog may wander (px)
-  const OFF_X = 220;      // off-screen to the right
-  let x = 0;
-  let state = 'idle';
-  let timer = null;
-  let bubbleTimer = null;
-  let away = false;
-
+  const wait = (ms) => new Promise((r) => setTimeout(r, ms));
   const rand = (a, b) => a + Math.random() * (b - a);
   const pick = (arr) => arr[Math.floor(Math.random() * arr.length)];
 
+  // ---------- needs (saved between launches) ----------
+  const DECAY = { hunger: 100 / (7 * 3600e3), thirst: 100 / (5 * 3600e3), fun: 100 / (3 * 3600e3) };
+  let needs = { hunger: 80, thirst: 80, fun: 70, t: Date.now() };
+  try { Object.assign(needs, JSON.parse(localStorage.getItem('goldenBuddyNeeds') || '{}')); } catch {}
+  function tickNeeds() {
+    const now = Date.now(), dt = Math.min(now - needs.t, 24 * 3600e3);
+    for (const k in DECAY) needs[k] = Math.max(0, needs[k] - DECAY[k] * dt);
+    needs.t = now;
+    try { localStorage.setItem('goldenBuddyNeeds', JSON.stringify(needs)); } catch {}
+    const lv = { feed: needs.hunger, water: needs.thirst, ball: needs.fun, pet: 100 };
+    bar.querySelectorAll('.act').forEach((b) => {
+      b.style.setProperty('--lv', Math.round(lv[b.dataset.a]));
+      b.classList.toggle('low', lv[b.dataset.a] < 30);
+    });
+    stage.classList.toggle('needy', needs.hunger < 30 || needs.thirst < 30);
+  }
+  function fill(k, amt) { needs[k] = Math.min(100, needs[k] + amt); tickNeeds(); }
+
+  // ---------- state ----------
+  const STATES = ['idle', 'happy', 'sleep', 'eat', 'drink', 'catch', 'hold', 'hello', 'spin'];
+  let state = 'idle', timer = null, bubbleTimer = null, busy = false, away = false, x = 0;
   function setState(s) {
     state = s;
-    stage.classList.remove('s-idle', 's-wag', 's-play', 's-roam', 's-sleep', 's-pet', 's-hello', 's-zoomies');
+    STATES.forEach((n) => stage.classList.remove('s-' + n));
     stage.classList.add('s-' + s);
   }
   function later(fn, ms) { clearTimeout(timer); timer = setTimeout(fn, ms); }
-
   function say(text, ms = 2200) {
     bubble.textContent = text;
     bubble.classList.add('show');
     clearTimeout(bubbleTimer);
     bubbleTimer = setTimeout(() => bubble.classList.remove('show'), ms);
   }
-
-  // Walk to a new x. speed in px/s. Returns ms the walk takes.
-  function walkTo(target, speed = 55) {
-    const dist = Math.abs(target - x);
-    const ms = Math.max(200, (dist / speed) * 1000);
-    stage.classList.toggle('facing-right', target > x);
-    mover.style.transition = `transform ${ms}ms linear`;
-    mover.style.transform = `translateX(${target}px)`;
-    stage.classList.add('walking');
-    x = target;
-    setTimeout(() => {
-      stage.classList.remove('walking');
-      stage.classList.remove('facing-right');
-    }, ms);
-    return ms;
-  }
-  function jumpTo(target) {
-    mover.style.transition = 'none';
-    mover.style.transform = `translateX(${target}px)`;
-    void mover.offsetWidth;
-    x = target;
-  }
-
-  // ---- behaviours ----
-  function idle() { setState('idle'); later(next, rand(4000, 8000)); }
-  function wag() {
-    setState('wag');
-    if (Math.random() < .4) say(pick(['Woof!', 'Hi hi hi!', 'Boop?', '*happy noises*', 'You\'re doing great!']));
-    later(next, rand(2500, 4500));
-  }
-  function play() {
-    setState('play');
-    if (Math.random() < .5) say(pick(['Ball! Ball! Ball!', 'Throw it!', 'Mine!']));
-    later(next, rand(4000, 7000));
-  }
-  function roam() {
-    setState('roam');
-    let target = rand(MIN_X, 0);
-    if (Math.abs(target - x) < 30) target = x > MIN_X / 2 ? MIN_X + 10 : -5;
-    const ms = walkTo(target);
-    later(next, ms + rand(300, 900));
-  }
-  function zoomies() {
-    setState('zoomies');
-    say('ZOOMIES!!', 1500);
-    const legs = [MIN_X, 0, MIN_X, 0];
-    let t = 0;
-    legs.forEach((tx) => { setTimeout(() => walkTo(tx, 260), t); t += (Math.abs(MIN_X) / 260) * 1000 + 60; });
-    later(() => { stage.classList.remove('facing-right'); wag(); }, t + 200);
-  }
-  function sleep() {
-    setState('sleep');
-    later(() => { say('*yawn*', 1500); later(idle, 1200); }, rand(15000, 30000));
-  }
-  function pet() {
-    const wasSleeping = state === 'sleep';
-    setState('pet');
-    say(wasSleeping ? '!! Oh hi!' : pick(['Pets!! ♥', 'More pets pls', 'Best human ever!', 'Hehe that tickles', '♥ ♥ ♥']));
-    later(next, 2400);
-  }
-  function hello() {
-    away = false;
-    clearTimeout(timer);
-    jumpTo(OFF_X);
-    setState('hello');
-    const ms = walkTo(0, 120);
-    setTimeout(() => say(pick(['Welcome back!', 'You\'re back!! ♥', 'Woof! Missed you!', 'Hiii! Let\'s play!']), 2800), ms);
-    later(() => wag(), ms + 2200);
-  }
-  function bye() {
-    clearTimeout(timer);
-    setState('roam');
-    say('See you soon!', 1200);
-    setTimeout(() => { walkTo(OFF_X, 160); }, 700);
-    away = true;
-  }
-  function awayNow() { clearTimeout(timer); away = true; jumpTo(OFF_X); setState('idle'); }
-
-  function next() {
-    if (away) return;
-    const r = Math.random();
-    if (r < .26) idle();
-    else if (r < .44) wag();
-    else if (r < .64) play();
-    else if (r < .86) roam();
-    else if (r < .92) zoomies();
-    else sleep();
-  }
-
-  // ---- interaction ----
-  function hearts(cx, cy) {
-    for (let i = 0; i < 5; i++) {
+  function hearts(n = 5) {
+    const r = dogSvg.getBoundingClientRect(), s = stage.getBoundingClientRect();
+    for (let i = 0; i < n; i++) {
       const h = document.createElement('div');
-      h.className = 'heart';
-      h.textContent = '♥';
-      h.style.left = (cx + rand(-14, 14)) + 'px';
-      h.style.top = (cy + rand(-10, 6)) + 'px';
-      h.style.setProperty('--dx', rand(-25, 25) + 'px');
+      h.className = 'heart'; h.textContent = '♥';
+      h.style.left = (r.left - s.left + r.width / 2 + rand(-22, 22)) + 'px';
+      h.style.top = (r.top - s.top + r.height * .3 + rand(-6, 6)) + 'px';
+      h.style.setProperty('--dx', rand(-22, 22) + 'px');
       h.style.animationDelay = (i * 90) + 'ms';
       stage.appendChild(h);
       setTimeout(() => h.remove(), 1600);
     }
   }
-  const isDog = (el) => !!(el && el.closest && el.closest('#dog'));
+  function particles(cls, n) {
+    const b = (cls === 'crumb' ? food : waterBowl).getBoundingClientRect(), s = stage.getBoundingClientRect();
+    for (let i = 0; i < n; i++) {
+      const p = document.createElement('div');
+      p.className = cls;
+      p.style.left = (b.left - s.left + b.width / 2 + rand(-12, 12)) + 'px';
+      p.style.top = (b.top - s.top + 4) + 'px';
+      p.style.setProperty('--dx', rand(-14, 14) + 'px');
+      stage.appendChild(p);
+      setTimeout(() => p.remove(), 800);
+    }
+  }
+  // Where the dog's mouth is, in stage pixels.
+  function mouth() {
+    const r = dogSvg.getBoundingClientRect(), s = stage.getBoundingClientRect();
+    return { x: r.left - s.left + r.width * .5, y: r.top - s.top + r.height * (106 / 200) };
+  }
 
-  stage.addEventListener('click', (e) => {
-    if (!isDog(e.target) || away) return;
-    const r = stage.getBoundingClientRect();
-    hearts(e.clientX - r.left, e.clientY - r.top);
-    pet();
+  // ---------- idle life ----------
+  function idle() { setState('idle'); later(next, rand(5000, 9000)); }
+  function happy(msg, ms = 2400) { setState('happy'); if (msg) say(msg); later(next, ms); }
+  function shuffle() {
+    const target = pick([-16, -8, 0, 8, 14].filter((v) => v !== x));
+    mover.style.transform = `translateX(${target}px)`;
+    x = target;
+    stage.classList.add('walking');
+    setTimeout(() => stage.classList.remove('walking'), 1000);
+    later(next, 1600);
+  }
+  function sleep() {
+    setState('sleep');
+    later(() => { say('*yawn*', 1400); later(idle, 1200); }, rand(14000, 26000));
+  }
+  function spin() { setState('spin'); say(pick(['Wheee!', 'Look what I can do!']), 1400); later(() => happy(), 950); }
+  function askForNeed() {
+    const k = needs.thirst < 30 ? 'water' : needs.hunger < 30 ? 'feed' : needs.fun < 30 ? 'ball' : null;
+    if (!k) return false;
+    think.innerHTML = bar.querySelector(`[data-a="${k}"] svg`).outerHTML;
+    think.classList.add('show');
+    setTimeout(() => think.classList.remove('show'), 4000);
+    say({ water: "I'm thirsty…", feed: 'Tummy rumbling…', ball: 'Play with me?' }[k], 2600);
+    setState('idle');
+    later(next, rand(6000, 9000));
+    return true;
+  }
+  function next() {
+    if (away || busy) return;
+    tickNeeds();
+    if (Math.random() < .35 && askForNeed()) return;
+    const r = Math.random();
+    if (r < .38) idle();
+    else if (r < .58) happy(Math.random() < .4 ? pick(['Woof!', 'Hi hi!', "You're doing great!", '*happy panting*', 'Boop?']) : '', 2600);
+    else if (r < .8) shuffle();
+    else if (r < .88) spin();
+    else sleep();
+  }
+
+  // ---------- interactions ----------
+  async function act(fn) {
+    if (busy || away) return;
+    busy = true; clearTimeout(timer);
+    try { await fn(); } finally { busy = false; later(next, 2600); }
+  }
+  const feed = () => act(async () => {
+    food.querySelectorAll('.kib').forEach((k) => k.classList.remove('gone'));
+    say('Food!! For me?!', 1200);
+    food.classList.add('show');
+    await wait(700);
+    setState('eat');
+    for (const k of food.querySelectorAll('.kib')) { await wait(420); k.classList.add('gone'); particles('crumb', 3); }
+    await wait(400);
+    food.classList.remove('show');
+    fill('hunger', 100);
+    setState('happy'); hearts(); say(pick(['Yum! Thank you!', 'Best. Meal. Ever.', 'Nom nom ♥']));
+    await wait(2200);
   });
+  const water = () => act(async () => {
+    waterBowl.classList.remove('drained');
+    say('Water!', 1000);
+    waterBowl.classList.add('show');
+    await wait(700);
+    setState('drink');
+    waterBowl.classList.add('drained');
+    for (let i = 0; i < 7; i++) { await wait(380); particles('drop', 2); }
+    await wait(200);
+    waterBowl.classList.remove('show');
+    fill('thirst', 100);
+    setState('happy'); hearts(3); say(pick(['Ahh, refreshing!', '*slurp* Thanks!', 'So good ♥']));
+    await wait(2200);
+  });
+  function placeBall(px, py) { ball.style.left = (px - 8) + 'px'; ball.style.top = (py - 8) + 'px'; }
+  const playBall = () => act(async () => {
+    say(pick(['Ball!! Ball!!', 'Throw it! Throw it!']), 1300);
+    // Toss from wherever the ball is resting (or from off-screen left)
+    const r = ball.classList.contains('show') ? ball.getBoundingClientRect() : null;
+    const s = stage.getBoundingClientRect();
+    const from = r ? { x: r.left - s.left + 8, y: r.top - s.top + 8 } : { x: -10, y: 150 };
+    const m = mouth();
+    const to = { x: m.x, y: m.y - 17 };   // mouth at the top of the jump
+    ball.classList.add('show');
+    placeBall(from.x, from.y);
+    const D = 950;
+    ball.animate([
+      { transform: 'translate(0,0) rotate(0)' },
+      { transform: `translate(${(to.x - from.x) * .5}px, ${Math.min(from.y, to.y) - from.y - 80}px) rotate(360deg)`, offset: .5 },
+      { transform: `translate(${to.x - from.x}px, ${to.y - from.y}px) rotate(720deg)` },
+    ], { duration: D, easing: 'linear' });
+    setTimeout(() => setState('catch'), D - 280);
+    await wait(D);
+    ball.classList.remove('show');
+    setState('hold');
+    fill('fun', 35);
+    say(pick(['Got it!!', 'Mine! ♥', 'Nice throw!']), 1500);
+    await wait(1700);
+    // drop the ball to the side so you can throw it again
+    setState('happy');
+    const m2 = mouth();
+    const rest = { x: m2.x + pick([-1, 1]) * rand(34, 46), y: 192 };
+    ball.classList.add('show');
+    placeBall(m2.x, m2.y);
+    ball.animate([
+      { transform: 'translate(0,0)' },
+      { transform: `translate(${(rest.x - m2.x) * .6}px, ${rest.y - m2.y}px)`, offset: .45, easing: 'ease-out' },
+      { transform: `translate(${(rest.x - m2.x) * .8}px, ${rest.y - m2.y - 14}px)`, offset: .7, easing: 'ease-in' },
+      { transform: `translate(${rest.x - m2.x}px, ${rest.y - m2.y}px)` },
+    ], { duration: 700, fill: 'forwards' }).finished.then((a) => { a.commitStyles?.(); a.cancel(); placeBall(rest.x, rest.y); ball.style.transform = ''; });
+    say('Again! Click the ball!', 2400);
+    clearTimeout(ball._hide);
+    ball._hide = setTimeout(() => { if (!busy) ball.classList.remove('show'); }, 20000);
+    await wait(900);
+  });
+  function pet() {
+    if (away) return;
+    if (busy) { hearts(2); return; }
+    const wasSleeping = state === 'sleep';
+    hearts();
+    clearTimeout(timer);
+    happy(wasSleeping ? '!! Oh hi!' : pick(['Pets!! ♥', 'More pets pls', 'Best human ever!', 'Hehe that tickles', '♥ ♥ ♥']), 2600);
+  }
 
-  // Click-through everywhere except on the dog.
-  let over = false;
+  // ---------- arrive / leave ----------
+  function hello() {
+    away = false; busy = false;
+    clearTimeout(timer);
+    mover.style.transition = 'none';
+    mover.style.transform = `translate(0, 130px)`;
+    void mover.offsetWidth;
+    mover.style.transition = 'transform .9s cubic-bezier(.3,1.3,.5,1)';
+    mover.style.transform = 'translate(0, 0)'; x = 0;
+    setState('hello');
+    tickNeeds();
+    setTimeout(() => say(pick(['Welcome back!', "You're back!! ♥", 'Woof! Missed you!', "Hiii! Let's play!"]), 2800), 800);
+    later(() => { mover.style.transition = ''; happy('', 2000); }, 1000);
+  }
+  function bye() {
+    clearTimeout(timer); away = true;
+    say('See you soon!', 1100);
+    setState('happy');
+    setTimeout(() => { mover.style.transition = 'transform .7s ease-in'; mover.style.transform = 'translate(0, 140px)'; }, 800);
+  }
+  function awayNow() {
+    clearTimeout(timer); away = true;
+    mover.style.transition = 'none'; mover.style.transform = 'translate(0, 140px)';
+    setState('idle');
+  }
+
+  // ---------- mouse ----------
+  const isDog = (el) => !!(el && el.closest && el.closest('#dog'));
+  const isHit = (el) => isDog(el) || !!(el && el.closest && el.closest('.hit'));
+  stage.addEventListener('click', (e) => {
+    const b = e.target.closest('.act');
+    if (b) return ({ feed, water, ball: playBall, pet })[b.dataset.a]();
+    if (e.target === ball) return playBall();
+    if (isDog(e.target)) pet();
+  });
+  let over = false, barTimer = null;
   function setOver(v) {
+    if (v) { bar.classList.add('show'); clearTimeout(barTimer); }
+    else if (over) { clearTimeout(barTimer); barTimer = setTimeout(() => bar.classList.remove('show'), 1400); }
     if (v === over) return;
     over = v;
-    stage.classList.toggle('is-hover', v);
+    stage.classList.toggle('is-hover', v && !busy);
     if (api) api.setIgnore(!v);
   }
-  document.addEventListener('mousemove', (e) => setOver(isDog(e.target)));
+  document.addEventListener('mousemove', (e) => setOver(isHit(e.target)));
   document.addEventListener('mouseleave', () => setOver(false));
-  if (api && api.onCursor) {
-    api.onCursor((pos) => setOver(pos ? isDog(document.elementFromPoint(pos.x, pos.y)) : false));
-  }
+  if (api && api.onCursor) api.onCursor((p) => setOver(p ? isHit(document.elementFromPoint(p.x, p.y)) : false));
 
   if (api) {
-    api.onEvent((ev) => {
-      ({ hello, bye, 'away-now': awayNow, pet, play, sleep, zoomies }[ev] || (() => {}))();
-    });
+    api.onEvent((ev) => ({
+      hello, bye, 'away-now': awayNow, pet, feed, water, ball: playBall, play: playBall, spin, zoomies: spin,
+      sleep: () => { if (!busy) sleep(); },
+    }[ev] || (() => {}))());
   }
-  window.goldenBuddy = { hello, bye, pet, play, sleep, zoomies, roam, wag, idle };
+  window.goldenBuddy = { hello, bye, pet, feed, water, ball: playBall, spin, sleep, shuffle, needs: () => needs };
 
+  setInterval(tickNeeds, 60000);
   hello();
 })();
 </script>

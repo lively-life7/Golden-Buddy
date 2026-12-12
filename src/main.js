@@ -5,9 +5,9 @@ const path = require('path');
 const fs = require('fs');
 const os = require('os');
 
-const W = 280;
-const H = 230;
-const MARGIN = 8;
+const W = 200;
+const H = 200;
+const MARGIN = 4;
 
 let win = null;
 let tray = null;
@@ -123,8 +123,10 @@ function buildTray() {
 function refreshTrayMenu() {
   const menu = Menu.buildFromTemplate([
     { label: 'Pet the doggo', click: () => send('pet') },
-    { label: 'Play fetch', click: () => send('play') },
-    { label: 'Zoomies!', click: () => send('zoomies') },
+    { label: 'Feed', click: () => send('feed') },
+    { label: 'Give water', click: () => send('water') },
+    { label: 'Play ball', click: () => send('ball') },
+    { label: 'Do a spin!', click: () => send('spin') },
     { label: 'Nap time', click: () => send('sleep') },
     { type: 'separator' },
     {

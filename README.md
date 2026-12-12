@@ -3,11 +3,13 @@
 A little golden retriever who lives in the bottom-right corner of your screen.
 
 - Always on top, but clicks go straight through to whatever is behind it, except on the dog.
-- Idles, wags, plays with a tennis ball, wanders around, gets the zoomies, and takes naps.
+- Sits facing you in a soft pastel style, wags, tilts its head, does spins and takes naps.
+- **Hover over the dog** for buttons to **feed** it, give it **water**, **throw the ball** (it jumps and catches it, then drops it so you can click the ball again) or **pet** it.
+- It slowly gets hungry, thirsty and bored. The rings around the buttons show how full each need is, and the dog will tell you when it needs something.
 - **Click the dog to pet it** (hearts!). Petting a sleeping dog wakes it up.
 - When you close the lid the dog runs off; when you open the laptop it runs back in to say hi.
 - Starts automatically when you log in (you can switch that off in the tray menu).
-- Tray / menu-bar icon: pet, play fetch, zoomies, nap time, hide/show, start at login, quit.
+- Tray / menu-bar icon: pet, feed, water, play ball, spin, nap time, hide/show, start at login, quit.
 
 ## Install
 
