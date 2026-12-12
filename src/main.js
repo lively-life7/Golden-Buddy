@@ -53,16 +53,45 @@ function getStartAtLogin() {
 }
 
 // ---------- window ----------
-function placeInCorner() {
+// The dog always "lives" on top of the taskbar. If you dragged it somewhere,
+// it comes back up at the same horizontal spot; otherwise the bottom-right corner.
+function sitOnTaskbar() {
   if (!win) return;
-  const { workArea } = screen.getPrimaryDisplay();
-  win.setBounds({
-    x: Math.round(workArea.x + workArea.width - W - MARGIN),
-    y: Math.round(workArea.y + workArea.height - H),
-    width: W,
-    height: H,
-  });
+  const saved = loadSettings().x;
+  const display = saved != null
+    ? screen.getDisplayNearestPoint({ x: saved + W / 2, y: 0 })
+    : screen.getPrimaryDisplay();
+  const wa = display.workArea;
+  let x = saved != null ? saved : wa.x + wa.width - W - MARGIN;
+  x = Math.max(wa.x - 40, Math.min(x, wa.x + wa.width - W + 20));
+  win.setBounds({ x: Math.round(x), y: Math.round(wa.y + wa.height - H), width: W, height: H });
 }
+
+function keepOnScreen() {
+  if (!win) return;
+  const b = win.getBounds();
+  const wa = screen.getDisplayNearestPoint({ x: b.x + W / 2, y: b.y + H / 2 }).workArea;
+  const x = Math.max(wa.x - 40, Math.min(b.x, wa.x + wa.width - W + 20));
+  const y = Math.max(wa.y - 90, Math.min(b.y, wa.y + wa.height - H));
+  if (x !== b.x || y !== b.y) win.setPosition(Math.round(x), Math.round(y));
+}
+
+// ---------- dragging ----------
+let dragFrom = null;
+ipcMain.on('drag-start', () => { if (win) dragFrom = win.getBounds(); });
+ipcMain.on('drag-move', (_e, dx, dy) => {
+  if (!win || !dragFrom) return;
+  const nx = dragFrom.x + dx, ny = dragFrom.y + dy;
+  const wa = screen.getDisplayNearestPoint({ x: nx + W / 2, y: ny + H / 2 }).workArea;
+  const x = Math.max(wa.x - 40, Math.min(nx, wa.x + wa.width - W + 20));
+  const y = Math.max(wa.y - 90, Math.min(ny, wa.y + wa.height - H));
+  win.setPosition(Math.round(x), Math.round(y));
+});
+ipcMain.on('drag-end', () => {
+  dragFrom = null;
+  if (!win) return;
+  saveSettings({ ...loadSettings(), x: win.getBounds().x });
+});
 
 function send(event) {
   if (win && !win.isDestroyed()) win.webContents.send('buddy-event', event);
@@ -75,7 +104,6 @@ function createWindow() {
     transparent: true,
     frame: false,
     resizable: false,
-    movable: false,
     minimizable: false,
     maximizable: false,
     fullscreenable: false,
@@ -92,7 +120,7 @@ function createWindow() {
   win.setVisibleOnAllWorkspaces(true, { visibleOnFullScreen: true });
   // Clicks pass through the transparent parts; the renderer turns this off over the dog.
   win.setIgnoreMouseEvents(true, { forward: true });
-  placeInCorner();
+  sitOnTaskbar();
   win.loadFile(path.join(__dirname, 'index.html'));
 
   // Linux can't forward mouse moves to an ignored window, so poll the cursor instead.
@@ -130,10 +158,17 @@ function refreshTrayMenu() {
     { label: 'Nap time', click: () => send('sleep') },
     { type: 'separator' },
     {
+      label: 'Back to the corner',
+      click: () => {
+        const st = loadSettings(); delete st.x; saveSettings(st);
+        sitOnTaskbar(); send('hello');
+      },
+    },
+    {
       label: hidden ? 'Show buddy' : 'Hide buddy',
       click: () => {
         hidden = !hidden;
-        if (hidden) win.hide(); else { win.showInactive(); send('hello'); }
+        if (hidden) win.hide(); else { sitOnTaskbar(); win.showInactive(); send('hello'); }
         refreshTrayMenu();
       },
     },
@@ -163,15 +198,16 @@ app.whenReady().then(() => {
   createWindow();
   buildTray();
 
-  screen.on('display-metrics-changed', placeInCorner);
-  screen.on('display-added', placeInCorner);
-  screen.on('display-removed', placeInCorner);
+  screen.on('display-metrics-changed', keepOnScreen);
+  screen.on('display-added', keepOnScreen);
+  screen.on('display-removed', sitOnTaskbar);
 
   // Lid closed / laptop asleep → dog runs off. Lid opened → dog comes back.
   powerMonitor.on('suspend', () => send('away-now'));
   powerMonitor.on('lock-screen', () => send('bye'));
-  powerMonitor.on('resume', () => { placeInCorner(); send('hello'); });
-  powerMonitor.on('unlock-screen', () => { placeInCorner(); send('hello'); });
+  // Lid opened / unlocked → back down onto the taskbar, then rise up out of it.
+  powerMonitor.on('resume', () => { sitOnTaskbar(); send('hello'); });
+  powerMonitor.on('unlock-screen', () => { sitOnTaskbar(); send('hello'); });
 });
 
 app.on('window-all-closed', (e) => e.preventDefault());

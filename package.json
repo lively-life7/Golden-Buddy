@@ -1,6 +1,6 @@
 {
   "name": "golden-buddy",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "description": "A cute golden retriever that lives in the bottom-right corner of your screen.",
   "main": "src/main.js",
   "author": "Golden Buddy",
