@@ -2,6 +2,7 @@ name: Build installers
 
 on:
   push:
+    branches: [main]
     tags: ['v*']
   workflow_dispatch:
 
@@ -21,10 +22,8 @@ jobs:
         with:
           node-version: 20
       - run: npm ci
-      - name: Build (and attach to the GitHub release when a tag is pushed)
-        run: npx electron-builder --publish ${{ startsWith(github.ref, 'refs/tags/') && 'always' || 'never' }}
+      - run: npx electron-builder --publish never
         env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           CSC_IDENTITY_AUTO_DISCOVERY: false
       - uses: actions/upload-artifact@v4
         with:
@@ -33,4 +32,26 @@ jobs:
             dist/*.dmg
             dist/*.exe
             dist/*.AppImage
-          if-no-files-found: ignore
+          if-no-files-found: error
+
+  release:
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          path: out
+          merge-multiple: true
+      - name: Publish GitHub release v<version from package.json>
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          VERSION="v$(node -p "require('./package.json').version")"
+          ls -la out
+          if gh release view "$VERSION" >/dev/null 2>&1; then
+            gh release upload "$VERSION" out/* --clobber
+          else
+            gh release create "$VERSION" out/* --target "$GITHUB_SHA" --title "Golden Buddy $VERSION" \
+              --notes "Download the installer for your computer: **Windows** → the .exe, **macOS** → the .dmg, **Linux** → the .AppImage."
+          fi

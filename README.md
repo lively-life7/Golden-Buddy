@@ -28,8 +28,5 @@ npm start
 
 ## Release
 
-Push a version tag and GitHub Actions builds the Mac, Windows and Linux installers and attaches them to a release:
+Every push to `main` makes GitHub Actions build the Mac, Windows and Linux installers and publish them as release `v<version>` (version from package.json; bump it for a new release).
 
-```bash
-git tag v1.0.0 && git push origin v1.0.0
-```
