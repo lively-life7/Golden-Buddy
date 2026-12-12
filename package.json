@@ -19,16 +19,52 @@
   "build": {
     "appId": "com.goldenbuddy.app",
     "productName": "Golden Buddy",
-    "files": ["src/**/*", "assets/**/*", "package.json"],
-    "directories": { "buildResources": "build", "output": "dist" },
-    "mac": {
-      "target": [{ "target": "dmg", "arch": ["universal"] }],
-      "category": "public.app-category.entertainment",
-      "extendInfo": { "LSUIElement": true }
+    "files": [
+      "src/**/*",
+      "assets/**/*",
+      "package.json"
+    ],
+    "directories": {
+      "buildResources": "build",
+      "output": "dist"
     },
-    "win": { "target": ["nsis"] },
-    "nsis": { "oneClick": true, "runAfterFinish": true },
-    "linux": { "target": ["AppImage"], "category": "Utility" },
-    "publish": { "provider": "github" }
+    "mac": {
+      "target": [
+        {
+          "target": "dmg",
+          "arch": [
+            "universal"
+          ]
+        }
+      ],
+      "category": "public.app-category.entertainment",
+      "extendInfo": {
+        "LSUIElement": true
+      }
+    },
+    "win": {
+      "target": [
+        "nsis"
+      ]
+    },
+    "nsis": {
+      "oneClick": true,
+      "runAfterFinish": true
+    },
+    "linux": {
+      "target": [
+        "AppImage"
+      ],
+      "category": "Utility"
+    },
+    "publish": {
+      "provider": "github",
+      "owner": "lively-life7",
+      "repo": "Golden-Buddy"
+    }
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/lively-life7/Golden-Buddy.git"
   }
 }
